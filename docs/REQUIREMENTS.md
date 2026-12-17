@@ -1,0 +1,1 @@
+i requisiti, quello che l'utente vorrebbe, cosa si vuole realizzare, cosa si vuole gestire, specificazioni

@@ -1,96 +1,161 @@
 # Zombie Shelter
 
-## Idea
-Zombie Shelter e' un gioco di gestione da terminale ambientato durante un'apocalisse zombie. Il giocatore guida un rifugio e deve tenerlo in vita il piu' a lungo possibile, tra scorte che si esauriscono, guardie che non bastano mai e orde che arrivano nei momenti peggiori.
+Zombie Shelter is a terminal-based survival management simulation set during a zombie apocalypse. The player manages a shelter, allocating limited resources and personnel while citizens consume supplies and periodic hordes attack the walls.
 
-La simulazione procede da sola, con il tempo accelerato, e dal menu si puo' intervenire in qualsiasi momento: mandare nuove squadre a cercare provviste, assegnare altre guardie, controllare lo stato del rifugio o cambiare la velocita'.
+The console application is being designed to run an accelerated simulation while allowing the player to inspect the shelter, send scavenger squads, assign guards, change the simulation speed, and stop or exit the game.
 
-## Come funziona il rifugio
-- **Squadre di recupero**: escono a cercare cibo, acqua, medicine e munizioni. Non sempre tornano, e non sempre tornano a mani piene.
-- **Magazzino**: ha uno spazio limitato per ogni risorsa. Quando e' pieno, chi rientra deve aspettare.
-- **Cittadini**: ogni giorno consumano cibo e acqua. Se mancano, soffrono e possono morire.
-- **Guardie**: si alternano sulle postazioni delle mura, che sono meno di quelle necessarie.
-- **Attacchi**: ogni tanto arriva un'orda. L'esito dipende da quante postazioni sono coperte e da quante munizioni restano.
-- **Registro eventi**: racconta in tempo reale cosa succede nel rifugio.
+## Objectives
 
-## Perche' questo progetto
-Il rifugio e' un modo semplice per rappresentare tante cose che accadono nello stesso momento e che si contendono le stesse risorse. Permette di mettere in pratica gli argomenti del corso senza costruire qualcosa di troppo complicato:
+The main objective is to keep the shelter operating for as long as possible.
 
-- piu' attivita' che procedono insieme (concorrenza)
-- chi produce risorse e chi le consuma (produttori e consumatori)
-- spedizioni che richiedono tempo e possono fallire (asincronia)
-- postazioni e porte che possono essere usate da pochi alla volta (sincronizzazione)
-- molte simulazioni eseguite insieme per confrontare i tempi (parallelismo, facoltativo)
+- Balance food, water, medicine, and ammunition.
+- Send scavenger squads to recover limited resources.
+- Protect citizens through guard assignments and wall defenses.
+- Respond to shortages, scavenger failures, and zombie attacks.
+- Demonstrate safe handling of shared state in concurrent and asynchronous programs.
+- Compare naive and synchronized implementations of common concurrency problems.
 
-## Problemi che il progetto mette in scena
-Alcuni dei problemi tipici della programmazione concorrente vengono provocati di proposito, per poi essere risolti:
+## Implemented Features
 
-1. **Race condition**: due squadre aggiornano le scorte nello stesso istante e i conti non tornano.
-2. **Deadlock**: due squadre si bloccano a vicenda, una con la chiave della porta e l'altra con quella dell'armeria.
-3. **Starvation**: il cibo finisce troppo in fretta e i cittadini restano senza.
+The repository currently contains a .NET solution scaffold:
 
-## Aspetto
-Il gioco e' solo testuale, ma pensato per essere piacevole da vedere: riquadri, barre di stato e colori, il tutto in ASCII e senza emoji.
+- A `.NET 10` solution with separate domain and console projects.
+- `ZombieShelter.Domain`, prepared for simulation logic without console dependencies.
+- `ZombieShelter.Console`, the executable text application.
+- Project documentation for requirements, architecture, and AI-assisted development.
+- A basic console entry point that currently prints `Hello, World!`.
 
-```
-+==================================================+
-|           Z O M B I E   S H E L T E R            |
-+==================================================+
-|  [1] Avvia simulazione                           |
-|  [2] Ferma simulazione                           |
-|  [3] Stato del rifugio                           |
-|  [4] Aggiungi scavenger / guardia                |
-|  [5] Cambia velocita'                            |
-|  [6] Statistiche finali                          |
-|  [0] Esci                                        |
-+==================================================+
-```
+The following features are defined as planned work and are not fully implemented yet:
 
-Lo stato del rifugio e' una dashboard con le scorte come barre colorate (verde, giallo, rosso) e gli ultimi eventi in fondo.
+- Interactive text menu and live shelter dashboard.
+- Scavenger expeditions and storage management.
+- Citizen resource consumption and survival outcomes.
+- Guard assignments and periodic zombie attacks.
+- Real-time event logging and final statistics.
+- Runtime selection of naive and safe concurrency scenarios.
 
-```
+## Planned Application Interface
+
+The interface will use text only, ASCII characters, and no emoji. A typical dashboard could look like this:
+
+```text
 +--------------------------------------------------+
-| GIORNO 12 / 30              STATO: SOPRAVVIVENZA |
+| DAY 12 / 30                  STATUS: SURVIVING   |
 +--------------------------------------------------+
-| Cibo      [##############------]  70/100         |
-| Acqua     [########------------]  40/100         |
-| Medicine  [###-----------------]  15/100         |
-| Munizioni [##########----------]  50/100         |
+| Food       [##############------]  70/100        |
+| Water      [########------------]  40/100        |
+| Medicine   [###-----------------]  15/100        |
+| Ammunition [##########----------]  50/100        |
 +--------------------------------------------------+
-| Cittadini vivi: 18   Guardie in turno: 3/5       |
+| Living citizens: 18   Guards on duty: 3/5        |
 +--------------------------------------------------+
-| LOG                                              |
-| [d12] Scavenger #2 e' tornato con 12 cibo        |
-| [d12] ATTACCO! Orda da 40 zombie alle mura       |
-| [d12] Difesa riuscita, -25 munizioni             |
+| EVENT LOG                                        |
+| [d12] Scavenger #2 returned with 12 food         |
+| [d12] ATTACK! A horde reached the wall           |
+| [d12] Defense successful, -25 ammunition         |
 +--------------------------------------------------+
 ```
 
-## Tecnologie
-C# con .NET 10, applicazione console, repository su GitHub. Sviluppo con il supporto di un agente AI.
+## Technologies
 
-## Struttura del repository
+- C#
+- .NET 10
+- .NET console applications
+- ASCII and text-only output
+- GitHub
+- AI-assisted development
+
+## Concurrent, Asynchronous, and Parallel Programming
+
+The planned domain design includes all three programming models:
+
+- **Concurrent programming:** shared shelter state will be protected with locks or `Interlocked` operations. `SemaphoreSlim` will control access to limited resources such as storage, gate access, and the armory.
+- **Asynchronous programming:** scavenger expeditions and accelerated simulation tasks will use `async` and `await`. Independent operations may use `Task.WhenAll`, bounded queues, cancellation, and timeout handling.
+- **Parallel programming:** where workloads are independent, `Parallel.For` or `Parallel.ForEach` can be used to process tasks and compare parallel and sequential timing.
+- **Reproducible execution:** scenarios should use an injectable random seed and clock to produce repeatable test runs.
+- **State isolation:** the console project will consume domain snapshots instead of directly mutating shared domain state.
+
+Three scenarios will demonstrate and explain synchronization problems:
+
+1. **Race condition:** multiple scavenger squads update the same supplies concurrently.
+2. **Deadlock:** squads compete for gate and armory resources while holding conflicting resources.
+3. **Starvation:** repeated requests allow some teams or citizens to acquire limited resources more often than others.
+
+Each scenario will offer naive and safe implementations so their behavior and synchronization techniques can be compared at runtime.
+
+## Project Structure
 
 ```text
 ZombieShelter/
-|-- docs/
-|-- prompts/
-|-- src/
-|   |-- ZombieShelter.Console/
-|   |   |-- bin/
-|   |   |-- obj/
-|   |   |-- Program.cs
-|   |   `-- ZombieShelter.Console.csproj
-|   `-- ZombieShelter.Domain/
-|       |-- bin/
-|       |-- obj/
-|       |-- Class1.cs
-|       `-- ZombieShelter.Domain.csproj
-|-- README.md
-`-- ZombieShelter.slnx
+├── src/
+│   ├── ZombieShelter.Domain/       # Simulation model and domain logic
+│   └── ZombieShelter.Console/      # Menu, input, and console rendering
+├── docs/
+│   ├── REQUIREMENTS.md             # Functional and non-functional requirements
+│   └── ARCHITECTURE.md             # System structure and responsibilities
+├── prompts/
+│   └── 01-project-definition.md    # Original project definition
+└── ZombieShelter.slnx               # .NET solution file
 ```
 
-- `src/ZombieShelter.Console/` contiene il progetto dell'applicazione console.
-- `src/ZombieShelter.Domain/` contiene il progetto della logica di dominio.
-- `docs/` e `prompts/` sono attualmente vuote e pronte per la documentazione e i prompt del progetto.
-- `bin/` e `obj/` contengono i file generati dalle compilazioni.
+## Build and Run
+
+### Prerequisites
+
+- .NET 10 SDK
+- PowerShell or another terminal
+- Windows, Linux, or macOS
+
+### Build the solution
+
+From the repository root:
+
+```powershell
+dotnet build ZombieShelter.slnx
+```
+
+### Run the console application
+
+```powershell
+dotnet run --project src/ZombieShelter.Console
+```
+
+At the current scaffold stage, the application prints:
+
+```text
+Hello, World!
+```
+
+## Usage Example
+
+A complete interactive session is planned to look similar to this:
+
+```text
+[1] Start simulation
+[2] Stop simulation
+[3] Shelter status
+[4] Send scavenger squad
+[5] Assign guards
+[6] Change speed
+[7] Final statistics
+[0] Exit
+
+Select an option: 1
+Simulation started.
+
+Select an option: 4
+Scavenger squad sent. Estimated return: 3 game hours.
+
+Select an option: 3
+Living citizens: 18
+Food: 70/100
+Water: 40/100
+Guards on duty: 3/5
+```
+
+## Documentation
+
+- [`docs/REQUIREMENTS.md`](docs/REQUIREMENTS.md) - project goals and requirements
+- [`docs/ARCHITECTURE.md`](docs/ARCHITECTURE.md) - repository structure and component responsibilities
+- [`docs/AI_USAGE.md`](docs/AI_USAGE.md) - AI tools and models used during development
+- [`prompts/01-project-definition.md`](prompts/01-project-definition.md) - original project definition

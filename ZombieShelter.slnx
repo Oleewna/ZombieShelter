@@ -1,1 +1,6 @@
-<Solution />
+<Solution>
+  <Folder Name="/src/">
+    <Project Path="src/ZombieShelter.Console/ZombieShelter.Console.csproj" />
+    <Project Path="src/ZombieShelter.Domain/ZombieShelter.Domain.csproj" />
+  </Folder>
+</Solution>
